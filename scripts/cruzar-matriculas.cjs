@@ -73,7 +73,7 @@ function compararNomes(a, b) {
   if (!na || !nb) return null;
   if (na === nb) return "igual";
   const pa = partes(a), pb = partes(b);
-  if (pa.length >= 2 && pb.length >= 2 && pa[0] === pb[0] && pa.at(-1) === pb.at(-1)) return "parecido";
+  // (não usa só primeiro+último nome: com sobrenome comum dava falso positivo, ex.: Lucas Pereira Silva × Lucas Rios da Silva)
   if (na.length > 10 && levenshtein(na, nb) <= 2) return "parecido";
   return null;
 }

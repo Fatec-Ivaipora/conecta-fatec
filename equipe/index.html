@@ -69,7 +69,7 @@
       Entrar com Google
     </button>
     <form id="formSenha" class="login-senha" novalidate>
-      <span class="ou">ou entre com usuário e senha</span>
+      <span class="ou">equipe das escolas: usuário e senha</span>
       <label>Usuário ou e-mail <input name="email" type="text" autocomplete="username" autocapitalize="none" required placeholder="fatec"></label>
       <label>Senha <input name="senha" type="password" autocomplete="current-password" required></label>
       <button class="btn azul" type="submit">Entrar</button>
@@ -153,9 +153,10 @@
     let leads = [], origemAtual = "", usuario = null;
 
     // ---------- Login ----------
-    const ADMINS = ["suporte.ava@fatecivaipora.com.br", "suporteavafatec@gmail.com", "suporte.avafatec@gmail.com"]; // quem pode entrar no painel
+    const ADMINS = ["suporte.ava@fatecivaipora.com.br", "suporteavafatec@gmail.com"]; // admin: SÓ pelo Google (igual à regra isEquipe)
     const EQUIPE = "fatec@conecta.fatecivaipora.com.br"; // usuário "fatec" da equipe das escolas
-    const ehAdmin = u => !!u && ADMINS.includes((u.email || "").toLowerCase());
+    const ehAdmin = u => !!u && ADMINS.includes((u.email || "").toLowerCase())
+      && u.providerData.some(p => p.providerId === "google.com") && u.emailVerified;
     $("entrarGoogle").onclick = async () => {
       const prov = new GoogleAuthProvider();
       prov.setCustomParameters({ prompt: "select_account" });
@@ -177,7 +178,8 @@
       const f = e.target;
       let email = f.email.value.trim().toLowerCase();
       if (email && !email.includes("@")) email += "@conecta.fatecivaipora.com.br"; // "fatec" → conta da equipe
-      if (!ADMINS.includes(email) && email !== EQUIPE) return mostrarMsg($("msgLogin"), "Este usuário não tem acesso.");
+      if (ADMINS.includes(email)) return mostrarMsg($("msgLogin"), "Administrador entra só pelo botão \"Entrar com Google\".");
+      if (email !== EQUIPE) return mostrarMsg($("msgLogin"), "Este usuário não tem acesso.");
       try {
         await signInWithEmailAndPassword(auth, email, f.senha.value);
         f.reset();
