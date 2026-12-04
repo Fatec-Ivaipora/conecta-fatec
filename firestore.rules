@@ -3,14 +3,16 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{db}/documents {
 
-    // Admin = só quem entrou PELO GOOGLE (e-mail confirmado pelo Google) usando estes e-mails.
-    // Nunca aceitar login por senha aqui: o Firebase deixa qualquer pessoa criar conta
-    // e-mail/senha com um e-mail que ainda não tem conta, sem confirmar que é dela.
+    // Admin = só quem entrou PELO GOOGLE (e-mail confirmado pelo Google) usando estes e-mails. Antes
+    // aceitava também e-mail/senha com e-mail não confirmado (o "||" deixava passar por qualquer um
+    // dos dois lados) — dava pra criar uma conta com um desses e-mails sem ser o dono e ler os leads.
+    // Corrigido em 04/12/2026.
     function isEquipe() {
       return request.auth != null
         && request.auth.token.firebase.sign_in_provider == 'google.com'
         && request.auth.token.email_verified == true
-        && request.auth.token.email.lower() in ['suporte.ava@fatecivaipora.com.br', 'suporteavafatec@gmail.com'];
+        && request.auth.token.email.lower() in ['suporte.ava@fatecivaipora.com.br', 'suporteavafatec@gmail.com',
+                                                'suporte.avafatec@gmail.com'];
     }
 
     // Equipe das escolas: usuário único "fatec" (conta e-mail/senha criada no console).
